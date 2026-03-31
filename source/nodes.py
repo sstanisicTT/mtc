@@ -74,6 +74,23 @@ class bool_t(IntegerNode):
         return "true" if self._value else "false"
 
 
+class RootNode(Node):
+    """Starting point for the inference pass; wraps a single child Node."""
+
+    def __init__(self, child: "Node"):
+        super().__init__(type=None, size=None, align=None)
+        self.child = child
+
+    def accept(self, visitor):
+        return visitor.visit_root(self)
+
+    def comptime_value(self) -> None:
+        return self.child.comptime_value()
+
+    def runtime_value(self) -> None:
+        return self.child.runtime_value()
+
+
 class Struct(Node):
     """Represents a C struct with named fields"""
 

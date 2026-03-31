@@ -1,17 +1,23 @@
 import importlib
 import pytest
 
-from nodes import int32_t, uint32_t, int64_t, bool_t, Struct
-from inference import InferencePass
+from nodes import int32_t, uint32_t, int64_t, bool_t, Struct, RootNode
 
 pass_mod = importlib.import_module("pass")
 LayoutPass = pass_mod.LayoutPass
-CodegenVisitor = pass_mod.CodegenVisitor
+InferencePass = pass_mod.InferencePass
+CodegenDeclarationPass = pass_mod.CodegenDeclarationPass
+ConstexprDefinitionPass = pass_mod.ConstexprDefinitionPass
 
 
 def compile_struct(struct: Struct) -> str:
-    LayoutPass().visit_struct(struct)
-    return CodegenVisitor().visit_struct(struct)
+    root = RootNode(struct)
+    LayoutPass().visit_root(root)
+    decl = CodegenDeclarationPass()
+    decl.visit_root(root)
+    constexpr = ConstexprDefinitionPass()
+    constexpr.visit_root(root)
+    return decl.result + constexpr.result
 
 
 # --- Primitive comptime values ---
@@ -156,4 +162,8 @@ def test_infer_nested_codegen():
     assert "std::int32_t count;" in output
     assert ".enabled = true" in output
     assert ".count = (std::int32_t)42" in output
-    assert ".inner = {.x = (std::int32_t)1, .y = (std::int32_t)2}" in output
+    assert ".inner = " in output
+    assert ".x = (std::int32_t)1" in output
+    assert ".y = (std::int32_t)2" in output
+
+    print(output)

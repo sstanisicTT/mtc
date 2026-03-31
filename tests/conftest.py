@@ -2,8 +2,8 @@ import sys
 import importlib
 from pathlib import Path
 
-# Add project root to path so tests can import project modules
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Add source/ to path so tests can import project modules
+sys.path.insert(0, str(Path(__file__).parent.parent / "source"))
 
 import pytest
 from nodes import Struct
