@@ -7,3 +7,8 @@ __pycache__/
 
 # pytest
 .pytest_cache/
+
+# generated example artifacts
+example/generated.h
+example/blob.bin
+example/device
